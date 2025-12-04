@@ -1,23 +1,63 @@
-import { Text, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { Pressable, Text, View } from "react-native";
+import {
+  StyleSheet,
+  UnistylesRuntime,
+  useUnistyles,
+  withUnistyles,
+} from "react-native-unistyles";
+
+const ThemedPressable = withUnistyles(Pressable);
 
 export default function Index() {
+  const { rt } = useUnistyles();
+  console.log("🚀 ~ Index ~ rt:", rt.colorScheme)
+  function onSwitchTheme(theme: "light" | "dark" | "system") {
+    const hasAdaptiveThemes = rt.hasAdaptiveThemes;
+
+    console.log(hasAdaptiveThemes, theme);
+    switch (theme) {
+      case "system":
+        if (hasAdaptiveThemes) {
+          return;
+        }
+        UnistylesRuntime.setAdaptiveThemes(true);
+        break;
+      case "light":
+        if (hasAdaptiveThemes) {
+          UnistylesRuntime.setAdaptiveThemes(false);
+        }
+        UnistylesRuntime.setTheme("light");
+        break;
+      case "dark":
+        if (hasAdaptiveThemes) {
+          UnistylesRuntime.setAdaptiveThemes(false);
+        }
+        UnistylesRuntime.setTheme("dark");
+        break;
+    }
+  }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Edit app/index.tsx to edit this screen.</Text>
+      <ThemedPressable onPress={() => onSwitchTheme("system")}>
+        <Text>System theme</Text>
+      </ThemedPressable>
+      <Pressable onPress={() => onSwitchTheme("light")}>
+        <Text>Light theme</Text>
+      </Pressable>
+      <Pressable onPress={() => onSwitchTheme("dark")}>
+        <Text>Dark theme</Text>
+      </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create(theme => ({
+const styles = StyleSheet.create((theme,rt) => ({
   container: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: theme.colors.background,
-  },
-  text: {
-    color: theme.colors.text,
+    gap: theme.spacing.md,
   },
 }));
